@@ -1,0 +1,108 @@
+
+Database Description
+The Airline Database is designed to manage the operations of an airline company. It captures essential data related to airports, countries, flights, aircraft details, flight schedules (instances), crew members including pilots and attendants, and their assignments. The schema maintains detailed relationships between aircraft, their models, pilots, and scheduled flight instances, enabling efficient tracking and querying of airline operations.
+
+Table Descriptions
+
+1. airport
+- AirportCode (char(3), NOT NULL): Unique IATA code representing the airport.
+- AirportName (varchar(50), NOT NULL): Full name of the airport.
+- ContactNo (bigint(20), NOT NULL): Contact number for airport administration.
+- Longitude (double, NOT NULL): Geographic longitude of the airport.
+- Latitude (double, NOT NULL): Geographic latitude of the airport.
+- CountryCode (char(3), NOT NULL): Foreign key referencing country.CountryCode, indicating the country in which the airport is located.
+
+2. country
+- CountryName (varchar(50), NOT NULL): Full name of the country.
+- CountryCode (char(3), NOT NULL): Unique code representing the country (used as primary key).
+
+3. flight
+- FlightNo (varchar(10), NOT NULL): Unique flight number.
+- FlightDepartTo (char(3), NOT NULL): Foreign key to airport.AirportCode, representing the destination airport.
+- FlightArriveFrom (char(3), NOT NULL): Foreign key to airport.AirportCode, representing the departure airport.
+- Distance (int(11), NOT NULL): Distance of the flight in kilometers.
+
+4. flightattendant
+- AttendantID (int(11), NOT NULL, AUTO_INCREMENT): Unique identifier for each flight attendant.
+- FirstName (varchar(50), NOT NULL): First name of the flight attendant.
+- LastName (varchar(50), NOT NULL): Last name of the flight attendant.
+- DOB (date, NOT NULL): Date of birth.
+- HireDate (date, NOT NULL): Hiring date.
+- MentorID (int(11), NULL): Self-referencing foreign key to flightattendant.AttendantID, representing the mentor.
+
+5. flightinstance
+- InstanceID (int(11), NOT NULL, AUTO_INCREMENT): Unique identifier for a flight instance.
+- FlightNo (varchar(10), NOT NULL): Foreign key to flight.FlightNo, indicating which flight this instance represents.
+- PlaneID (int(11), NOT NULL): Foreign key to planedetail.PlaneID, representing the aircraft used.
+- PilotAboardID (int(11), NOT NULL): Foreign key to pilot.PilotID, representing the main pilot.
+- CoPilotAboardID (int(11), NOT NULL): Foreign key to pilot.PilotID, representing the co-pilot.
+- FSM_AttendantID (int(11), NOT NULL): Foreign key to flightattendant.AttendantID, representing the in-charge attendant (Flight Service Manager).
+- DateTimeLeave (datetime, NOT NULL): Scheduled departure date and time.
+- DateTimeArrive (datetime, NOT NULL): Scheduled arrival date and time.
+
+6. instanceattendant
+- InstanceID (int(11), NOT NULL): Foreign key to flightinstance.InstanceID.
+- AttendantID (int(11), NOT NULL): Foreign key to flightattendant.AttendantID, mapping attendants to specific flight instances.
+
+7. pilot
+- PilotID (int(11), NOT NULL, AUTO_INCREMENT): Unique identifier for each pilot.
+- FirstName (varchar(50), NOT NULL): First name of the pilot.
+- LastName (varchar(50), NOT NULL): Last name of the pilot.
+- DOB (date, NOT NULL): Date of birth.
+- HoursFlown (smallint(6), NOT NULL): Total flight hours flown by the pilot.
+
+8. planedetail
+- PlaneID (int(11), NOT NULL, AUTO_INCREMENT): Unique identifier for each aircraft.
+- ModelNumber (varchar(10), NOT NULL): Foreign key to planemodel.ModelNumber, indicating aircraft model.
+- RegistrationNo (varchar(10), NOT NULL): Unique registration number for the plane.
+- BuiltYear (smallint(6), NOT NULL): Manufacturing year of the aircraft.
+- FirstClassCapacity (smallint(6), NOT NULL): Number of seats in first class.
+- EcoCapacity (smallint(6), NOT NULL): Number of economy seats.
+
+9. planemodel
+- ModelNumber (varchar(10), NOT NULL): Unique model identifier for the aircraft.
+- ManufacturerName (varchar(50), NOT NULL): Name of the aircraft manufacturer.
+- PlaneRange (smallint(6), NOT NULL): Maximum range (in km) the model can fly.
+- CruiseSpeed (smallint(6), NOT NULL): Average cruising speed of the aircraft.
+
+10. planepilot
+- PlaneModel (varchar(10), NOT NULL): Foreign key to planemodel.ModelNumber.
+- PilotID (int(11), NOT NULL): Foreign key to pilot.PilotID, indicating which pilots are certified to fly which models.
+
+Relation Description
+
+1. airport.CountryCode → country.CountryCode
+   Each airport is located in one country.
+
+2. flight.FlightDepartTo, flight.FlightArriveFrom → airport.AirportCode
+   Each flight has defined departure and arrival airports.
+
+3. flightinstance.FlightNo → flight.FlightNo
+   A flight instance is tied to a specific flight route.
+
+4. flightinstance.PlaneID → planedetail.PlaneID
+   Each flight instance uses one specific aircraft.
+
+5. flightinstance.PilotAboardID, flightinstance.CoPilotAboardID → pilot.PilotID
+   Pilots assigned to a specific flight instance.
+
+6. flightinstance.FSM_AttendantID → flightattendant.AttendantID
+   A lead attendant is assigned per flight instance.
+
+7. instanceattendant.InstanceID → flightinstance.InstanceID
+   Associates attendants to flight instances.
+
+8. instanceattendant.AttendantID → flightattendant.AttendantID
+   Identifies which attendants serve on which flights.
+
+9. flightattendant.MentorID → flightattendant.AttendantID (self-referencing)
+   Captures mentorship relationship among attendants.
+
+10. planedetail.ModelNumber → planemodel.ModelNumber
+    Links each aircraft to its model.
+
+11. planepilot.PlaneModel → planemodel.ModelNumber
+    Defines model-specific pilot certifications.
+
+12. planepilot.PilotID → pilot.PilotID
+    Associates pilots to certified aircraft models.
